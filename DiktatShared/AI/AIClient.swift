@@ -78,7 +78,15 @@ enum AIClient {
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
+        // Noted when the request leaves and when the answer is back: a server that is being
+        // asked, or was just asked, is not woken as well.
+        if config.isLocalServer {
+            localContacts.note(config)
+        }
         let json = try await send(request)
+        if config.isLocalServer {
+            localContacts.note(config)
+        }
         guard
             let choices = json["choices"] as? [[String: Any]],
             let message = choices.first?["message"] as? [String: Any],
@@ -108,11 +116,95 @@ enum AIClient {
 
     /// Reasoning models (Qwen3, DeepSeek-R1) put their thoughts in `<think>` tags in front of the
     /// answer. Only the answer is text for the user.
+    ///
+    /// With its thinking switched off, Qwen3.8 now and then still writes a closing tag without an
+    /// opening one, with the answer before and again after it. What follows the last such tag is
+    /// the answer; when nothing follows, it is what stands before.
     static func strippingReasoning(_ content: String) -> String {
-        content
+        let answer = content
             .replacingOccurrences(of: "(?s)<think>.*?</think>", with: "", options: [.regularExpression, .caseInsensitive])
             .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let stray = answer.range(of: "</think>", options: [.backwards, .caseInsensitive]) else { return answer }
+        let after = answer[stray.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+        if !after.isEmpty { return after }
+        return answer[..<stray.lowerBound]
+            .replacingOccurrences(of: "</think>", with: "", options: .caseInsensitive)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
     }
+
+    // MARK: - Waking a model server
+
+    /// A server asked this recently still has its model in memory (Ollama keeps it for five
+    /// minutes by default), so it is not woken again.
+    static let warmUpPause: TimeInterval = 60
+
+    /// Whether to ask the server for its model now, while the user still speaks. Only a model
+    /// server on this Mac or in the local network: it loads the model on the first request and
+    /// drops it after a pause, which made the user wait for seconds after speaking (18 GB of
+    /// Qwen3.8: 2 to 7 s). A hosted provider has nothing to load and every request there costs.
+    static func shouldWarmUp(_ config: AIProviderConfig?, lastContact: Date?, now: Date = Date()) -> Bool {
+        guard let config, config.isLocalServer else { return false }
+        guard let lastContact else { return true }
+        return now.timeIntervalSince(lastContact) >= warmUpPause
+    }
+
+    /// The smallest request that makes the server load the model: one token for "OK". It carries
+    /// nothing of the dictation, which is still being spoken.
+    static func warmUpBody(for config: AIProviderConfig) -> [String: Any] {
+        var body: [String: Any] = [
+            "model": config.model,
+            "max_tokens": 1,
+            "messages": [["role": "user", "content": "OK"]],
+        ]
+        if switchesOffThinking(config) {
+            body["reasoning_effort"] = "none"
+        }
+        return body
+    }
+
+    /// Asks a local model server for its model and waits for nothing: the answer and any error
+    /// are dropped. The dictation's own request follows later and reports what goes wrong.
+    static func warmUp(config: AIProviderConfig) async {
+        // Claimed before the answer: a second dictation during a slow load does not ask again.
+        guard let url = URL(string: trimmedBase(config.baseURL) + "/chat/completions"),
+              localContacts.claimWarmUp(for: config) else { return }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 120
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let key = APIKeyStore.key(for: config.provider) {
+            request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        }
+        request.httpBody = try? JSONSerialization.data(withJSONObject: warmUpBody(for: config))
+        _ = try? await URLSession.shared.data(for: request)
+    }
+
+    /// When each local server was last asked for each model. Read and written from any task.
+    final class LocalContacts: @unchecked Sendable {
+        private let lock = NSLock()
+        private var dates: [String: Date] = [:]
+
+        private func key(_ config: AIProviderConfig) -> String { config.baseURL + "|" + config.model }
+
+        /// A request to the server leaves now.
+        func note(_ config: AIProviderConfig, now: Date = Date()) {
+            lock.lock()
+            defer { lock.unlock() }
+            dates[key(config)] = now
+        }
+
+        /// True for the one caller that may wake the server now; the contact is noted in the
+        /// same step, so of several starts at once only one asks.
+        func claimWarmUp(for config: AIProviderConfig, now: Date = Date()) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            guard AIClient.shouldWarmUp(config, lastContact: dates[key(config)], now: now) else { return false }
+            dates[key(config)] = now
+            return true
+        }
+    }
+
+    private static let localContacts = LocalContacts()
 
     // MARK: - Anthropic Messages API
 

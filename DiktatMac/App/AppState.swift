@@ -508,7 +508,28 @@ final class AppState {
                 self.audioMuter.mute()
             }
         }
+        warmUpLocalModel(for: type)
         page = source.presentsWorkflowPage ? .workflow : .main
+    }
+
+    /// A model server on this Mac loads its model on the first request and drops it after a
+    /// pause; that made the user wait for seconds after speaking. Asked when the recording
+    /// starts, it loads while the user speaks. Nothing of the dictation is sent, and a hosted
+    /// provider or Apple Intelligence is never asked ahead.
+    private func warmUpLocalModel(for type: WorkflowType) {
+        guard !Self.isToolRun, activeWorkflow?.isRecording == true else { return }
+        let usesLanguageModel: Bool
+        switch type {
+        case .tapTalk, .localTapTalk: usesLanguageModel = appSettings.speechCleanupLevel.usesLanguageModel
+        case .textImprover, .dampfAblassen, .emojiText: usesLanguageModel = true
+        }
+        guard usesLanguageModel,
+              !TextRewriter.runsLocally(engine: appSettings.rewriteEngine),
+              AIProviderStore.isConfigured,
+              let config = AIProviderStore.config else { return }
+        Task.detached(priority: .utility) {
+            await AIClient.warmUp(config: config)
+        }
     }
 
     /// The mode a shortcut starts in the frontmost app. Only the Diktat shortcut

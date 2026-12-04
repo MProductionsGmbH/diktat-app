@@ -57,6 +57,11 @@ enum WhisperDictation {
     /// The language of a recording: the one picked in the settings, else what the model takes the
     /// start (up to 30 seconds) for. It is asked once and then holds for the whole recording.
     ///
+    /// This reads the start of the recording a second time, also for a short dictation. It is
+    /// kept all the same: left to the transcription, WhisperKit detects anew in every window and
+    /// on every temperature fallback, with that fallback's chance (TranscribeTask), and a short
+    /// recording too is read in several windows when the model ends one early.
+    ///
     /// Leaving the detection to the transcription itself lets the model choose anew every
     /// 30 seconds, and with dialect that goes wrong: a Swiss German recording came out partly as
     /// an English translation, partly in Cyrillic, with a minute missing, although asked directly
