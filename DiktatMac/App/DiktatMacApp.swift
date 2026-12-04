@@ -26,6 +26,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
     let appState = AppState()
     private lazy var recordingIndicator = RecordingIndicatorController(appState: appState)
     private lazy var mainWindow = MainWindowController(appState: appState)
+    /// The short menu of the view "Kompakt" (spec OBF-01).
+    private lazy var compactMenu = CompactMenuController(appState: appState) { [weak self] action in
+        self?.perform(action)
+    }
     /// Files opened before launch finished (e.g. "Open With" on a closed app).
     private var pendingAudioFile: URL?
     private var didFinishLaunching = false
@@ -61,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var log = "start policy: \(NSApp.activationPolicy().rawValue) (1 = accessory)\n"
         try? await Task.sleep(for: .seconds(1.5))
-        appState.onOpenMainWindow?(.history)
+        appState.onOpenMainWindow?(.start)
         try? await Task.sleep(for: .seconds(1.5))
         log += "window open: \(mainWindow.isOpen), policy: \(NSApp.activationPolicy().rawValue) (0 = regular), menu items: \(NSApp.mainMenu?.items.count ?? 0)\n"
         if let rep = mainWindow.debugImage(), let data = rep.representation(using: .png, properties: [:]) {
@@ -246,7 +250,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
 
         if let button = statusItem.button {
             menuBarStatusController.attach(to: button)
-            button.action = #selector(togglePopover)
+            button.action = #selector(statusItemClicked)
             button.target = self
         }
 
@@ -300,13 +304,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         )
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(showWhatsNew),
+            selector: #selector(showPopoverOnRequest),
             name: .showWhatsNew,
             object: nil
         )
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(showWhatsNew),
+            selector: #selector(showPopoverOnRequest),
             name: .showPopover,
             object: nil
         )
@@ -336,6 +340,53 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         popover.performClose(nil)
         appState.isPopoverShown = false
         mainWindow.show(page: page)
+    }
+
+    // MARK: - Short menu (spec OBF-01)
+
+    /// The menu is built for this click and gone again after it; the symbol keeps its own action,
+    /// so the view can change from one click to the next.
+    private func showCompactMenu() {
+        appState.refreshBeforeShowing()
+        statusItem.menu = compactMenu.makeMenu()
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
+    }
+
+    private func perform(_ action: CompactMenu.Action) {
+        switch action {
+        case .startDictation:
+            // Like the shortcut: the menu did not take the focus, so the text goes to the app in front.
+            appState.startWorkflow(.tapTalk, source: .hotkeyBackground)
+            appState.dictationStartedFromMenu = appState.activeWorkflow != nil
+        case .stopDictation:
+            appState.stopCurrentWorkflow()
+        case .openWindow:
+            openMainWindow(.start)
+        case .openMeetings:
+            // "Meeting starten …" is for a new one: a result left open earlier makes way, as
+            // after a click on the notification. A running meeting is not touched by this.
+            appState.meeting.close()
+            openMainWindow(.meetings)
+        case .chooseAudioFile:
+            NotificationCenter.default.post(name: .chooseAudioFile, object: nil)
+        case .copyLastText:
+            if let entry = appState.history.entries.first {
+                appState.copyToClipboard(entry.text)
+            }
+        case .selectMicrophone(let uid):
+            appState.selectMicrophone(uid: uid)
+        case .selectCleanup(let level):
+            appState.appSettings.speechCleanupLevel = level
+        case .openSettings:
+            openMainWindow(.settings)
+        case .checkForUpdates:
+            appState.appUpdateService.checkForUpdates()
+        case .showNews:
+            openMainWindow(.whatsNew)
+        case .quit:
+            NSApp.terminate(nil)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
@@ -425,6 +476,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
 
     private func transcribeAudioFile(_ url: URL) {
         appState.audioFile.transcribe(url, appState: appState)
+        if appState.usesCompactMenu {
+            // Progress and result belong to the window (spec OBF-01-AK09, RF08).
+            openMainWindow(.audioFile)
+            return
+        }
         appState.page = .audioFile
         showPopover()
     }
@@ -436,8 +492,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         return type.conforms(to: .audio)
     }
 
-    @objc private func showWhatsNew() {
-        guard !popover.isShown else { return }
+    /// Somebody asks for the window of the menu bar: the release note after a dictation, the
+    /// setup assistant, a hint. With the short menu only the assistant still opens there.
+    @objc private func showPopoverOnRequest() {
+        guard !popover.isShown, !appState.usesCompactMenu else { return }
         appState.prepareForPopoverPresentation()
         showPopover()
     }
@@ -496,6 +554,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         guard appState.isWorkflowAvailable(type) else {
             // Missing model or AI setup: say so instead of silently ignoring the shortcut.
             guard !popover.isShown else { return }
+            if appState.usesCompactMenu {
+                // The start page says what is missing (spec OBF-01-RF02).
+                appState.refreshBeforeShowing()
+                appState.unavailableMode = type
+                openMainWindow(.start)
+                return
+            }
             appState.prepareForPopoverPresentation()
             if appState.page != .whatsNew {
                 appState.page = .main
@@ -513,13 +578,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
             if let active = appState.activeWorkflow, case .running = active.phase, !active.isRecording {
                 return
             }
+            // A recording started from the short menu has no key held for it. Starting anew
+            // would throw away what was said, so the shortcut ends it; the release that
+            // follows finds no recording and does nothing.
+            if appState.dictationStartedFromMenu, appState.activeWorkflow?.isRecording == true {
+                appState.stopCurrentWorkflow()
+                return
+            }
             // Hold mode: start recording on key down
             appState.startWorkflow(type, source: .hotkeyBackground)
 
         case .toggle:
-            if appState.appSettings.showsRecordingIndicator {
+            if appState.appSettings.showsRecordingIndicator || appState.usesCompactMenu {
                 // The pill shows the recording, so the menu stays closed and the text goes
                 // back to the app in use. Pressing again, Escape or a click on the pill stops.
+                // With the short menu and no pill the symbol shows it, and the menu offers
+                // "Aufnahme stoppen" (spec OBF-01-RF03).
                 appState.startWorkflow(type, source: .hotkeyBackground)
             } else {
                 appState.prepareForPopoverPresentation()
@@ -545,10 +619,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, UNU
         }
     }
 
-    @objc private func togglePopover() {
+    @objc private func statusItemClicked() {
         if popover.isShown {
             popover.performClose(nil)
             appState.isPopoverShown = false
+        } else if appState.usesCompactMenu {
+            showCompactMenu()
         } else {
             appState.prepareForPopoverPresentation()
             showPopover()
@@ -1357,6 +1433,20 @@ enum MacSnapshots {
                 let view = MainWindowView(appState: appState).frame(width: 1040, height: 700)
                 capture(view, appearance: appearance, to: folder.appendingPathComponent("\(mode)-window-\(page.rawValue).png"))
             }
+            // The start page at the smallest window size (spec OBF-01-RF09).
+            appState.mainWindowPage = .start
+            capture(
+                MainWindowView(appState: appState).frame(width: 880, height: 580),
+                appearance: appearance, to: folder.appendingPathComponent("\(mode)-window-start-small.png")
+            )
+            MainStartPage.debugShowsRowActions = true
+            // The same with the actions of the rows shown, as with the pointer on a row (OBF-01-AK16).
+            appState.mainWindowPage = .start
+            capture(
+                MainWindowView(appState: appState).frame(width: 880, height: 580),
+                appearance: appearance, to: folder.appendingPathComponent("\(mode)-window-start-small-actions.png")
+            )
+            MainStartPage.debugShowsRowActions = false
             // An earlier audio file opened again, in the window and in the popover.
             if let earlier = appState.audioFiles.entries.first {
                 appState.audioFile.open(earlier)
@@ -1401,6 +1491,9 @@ enum MacSnapshots {
             appState.meeting.preview(.idle)
         }
         appState.page = .main
+        // The short menu as text: its lines as the real menu would show them for this state.
+        let menu = CompactMenuController(appState: appState) { _ in }
+        try? menu.debugDescription().write(to: folder.appendingPathComponent("compact-menu.txt"), atomically: true, encoding: .utf8)
     }
 
     private static func renderMeetingPages(appState: AppState, appearance: NSAppearance?, mode: String, to folder: URL) {

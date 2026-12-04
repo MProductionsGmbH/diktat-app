@@ -6,7 +6,7 @@ enum WhatsNew {
     /// Names this set of notes; they are shown once per value. Change it together with the
     /// items when a release deserves a note. It is not shown: the title carries the version of
     /// the app itself.
-    static let version = "0.1.18"
+    static let version = "0.1.19"
 
     /// The version of the running app, for the title.
     static var appVersion: String {
@@ -22,6 +22,11 @@ enum WhatsNew {
 
     static let items: [Item] = [
         Item(
+            icon: "menubar.rectangle",
+            title: String(localized: "Aufger\u{00E4}umte Oberfl\u{00E4}che"),
+            detail: String(localized: "Ein Klick aufs Symbol in der Men\u{00FC}leiste zeigt jetzt ein kurzes Men\u{00FC}. Alles Weitere steht im Fenster: Die Seite \u{201E}Verlauf\u{201C} heisst neu \u{201E}Start\u{201C} und zeigt K\u{00FC}rzel, Mikrofon und Statistik in einer Zeile. Wer das bisherige Fenster der Men\u{00FC}leiste behalten will, w\u{00E4}hlt unter Einstellungen > Allgemein > Men\u{00FC}leiste die Ansicht \u{201E}Erweitert\u{201C}.")
+        ),
+        Item(
             icon: "person.wave.2.fill",
             title: String(localized: "Stimmen wiedererkennen"),
             detail: String(localized: "Benennst du eine Person in einem Meeting, merkt sich Diktat ihre Stimme und setzt den Namen in sp\u{00E4}teren Meetings selbst. Die Funktion ist eingeschaltet. Ausschalten und Stimmen l\u{00F6}schen kannst du unter Einstellungen > Meetings. Die Stimmabdr\u{00FC}cke bleiben verschl\u{00FC}sselt auf diesem Mac. Bitte frag die Personen vorher.")
@@ -30,11 +35,6 @@ enum WhatsNew {
             icon: "doc.text",
             title: String(localized: "Audiodateien mit eigener Liste"),
             detail: String(localized: "Auf der Seite \u{201E}Audiodatei\u{201C} stehen jetzt die Texte der Dateien, die du in den letzten 7 Tagen transkribiert hast. Du kannst sie wieder \u{00F6}ffnen, kopieren oder l\u{00F6}schen. Im Verlauf erscheinen sie nicht mehr. Die Tondatei speichert Diktat weiterhin nicht.")
-        ),
-        Item(
-            icon: "waveform",
-            title: String(localized: "Mundart und Schweizer Schreibweise"),
-            detail: String(localized: "Unter Einstellungen > Modelle stehen zwei weitere Whisper-Modelle zur Wahl, die Schweizerdeutsch oft besser verstehen. Lange Aufnahmen verlieren keine Passagen mehr. Mit \u{201E}Schweizer Schreibweise\u{201C} in den Einstellungen schreibt Diktat ohne Eszett.")
         ),
     ]
 }

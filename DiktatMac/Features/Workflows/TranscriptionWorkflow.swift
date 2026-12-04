@@ -58,7 +58,7 @@ final class TranscriptionWorkflow: Workflow {
             recorder.stopRecording()
             guard !TranscriptionQualityService.shouldRejectRecording(duration: recorder.lastRecordingDuration) else {
                 recorder.discardRecording()
-                phase = .error(String(localized: "Keine Aufnahme erkannt."))
+                phase = .error(DictationFailure.nothingRecorded)
                 return
             }
             guard !recorder.heardOnlySilence else {
@@ -117,7 +117,7 @@ final class TranscriptionWorkflow: Workflow {
                     tapTalkLogger.info(
                         "TapTalk rejected short artifact after \(elapsedMilliseconds(since: stopTime)) ms"
                     )
-                    phase = .error(String(localized: "Keine Aufnahme erkannt."))
+                    phase = .error(DictationFailure.nothingRecorded)
                     return
                 }
 
@@ -129,7 +129,7 @@ final class TranscriptionWorkflow: Workflow {
                 }
                 processed = tone.apply(to: processed)
                 guard !processed.isEmpty else {
-                    phase = .error(String(localized: "Keine Aufnahme erkannt."))
+                    phase = .error(DictationFailure.nothingRecorded)
                     return
                 }
 

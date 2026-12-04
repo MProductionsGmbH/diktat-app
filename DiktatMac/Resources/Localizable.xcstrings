@@ -221,6 +221,17 @@
         }
       }
     },
+    "%@ kann noch nicht starten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cannot start yet"
+          }
+        }
+      }
+    },
     "%@ konnte nicht zusammenfassen (%@).": {
       "extractionState": "manual",
       "localizations": {
@@ -859,6 +870,17 @@
         }
       }
     },
+    "Ansicht": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View"
+          }
+        }
+      }
+    },
     "Anweisung (Standard)": {
       "extractionState": "manual",
       "localizations": {
@@ -1035,6 +1057,17 @@
         }
       }
     },
+    "Audiodatei umwandeln …": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribe audio file …"
+          }
+        }
+      }
+    },
     "Audiodateien mit eigener Liste": {
       "extractionState": "manual",
       "localizations": {
@@ -1097,6 +1130,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Search on this Mac"
+          }
+        }
+      }
+    },
+    "Aufgeräumte Oberfläche": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tidier interface"
           }
         }
       }
@@ -1488,6 +1532,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Permissions"
+          }
+        }
+      }
+    },
+    "Bereit. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready. %@"
           }
         }
       }
@@ -2639,6 +2694,17 @@
         }
       }
     },
+    "Diktat fehlgeschlagen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictation failed"
+          }
+        }
+      }
+    },
     "Diktat findet gerade kein Mikrofon und versucht es weiter. Bis dahin fehlt im Transkript, was gesagt wird. Ist das Mikrofon angeschlossen?": {
       "extractionState": "manual",
       "localizations": {
@@ -2866,6 +2932,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "After the meeting Diktat writes a summary with decisions and to-dos. This takes a little longer."
+          }
+        }
+      }
+    },
+    "Diktat starten": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start dictation"
           }
         }
       }
@@ -3234,6 +3311,17 @@
         }
       }
     },
+    "Ein Klick aufs Symbol in der Menüleiste zeigt jetzt ein kurzes Menü. Alles Weitere steht im Fenster: Die Seite „Verlauf“ heisst neu „Start“ und zeigt Kürzel, Mikrofon und Statistik in einer Zeile. Wer das bisherige Fenster der Menüleiste behalten will, wählt unter Einstellungen > Allgemein > Menüleiste die Ansicht „Erweitert“.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A click on the menu bar icon now shows a short menu. Everything else is in the window: the page “History” is now called “Home” and shows shortcut, microphone and statistics in one row. To keep the previous menu bar window, choose the view “Extended” under Settings > General > Menu bar."
+          }
+        }
+      }
+    },
     "Ein Meeting im Raum aufnehmen: Transkript mit Personen und auf Wunsch Zusammenfassung": {
       "extractionState": "manual",
       "localizations": {
@@ -3406,6 +3494,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "Einstellungen …": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings …"
           }
         }
       }
@@ -3693,6 +3792,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Replacements"
+          }
+        }
+      }
+    },
+    "Erweitert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extended"
           }
         }
       }
@@ -4742,6 +4852,17 @@
         }
       }
     },
+    "Kompakt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact"
+          }
+        }
+      }
+    },
     "Kompakt und schnell": {
       "extractionState": "manual",
       "localizations": {
@@ -4749,6 +4870,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Compact and fast"
+          }
+        }
+      }
+    },
+    "Kompakt zeigt ein kurzes Menü, alles Weitere steht im Fenster. Erweitert zeigt Modell, Stil, Modi und Einstellungen direkt in der Menüleiste, wie bisher.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact shows a short menu; everything else is in the window. Extended shows model, style, modes and settings right in the menu bar, as before."
           }
         }
       }
@@ -4819,6 +4951,17 @@
         }
       }
     },
+    "Kürzel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcut"
+          }
+        }
+      }
+    },
     "Kürzel: %@": {
       "extractionState": "manual",
       "localizations": {
@@ -4881,6 +5024,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Light"
+          }
+        }
+      }
+    },
+    "Letzten Text kopieren": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy last text"
           }
         }
       }
@@ -5182,6 +5336,17 @@
         }
       }
     },
+    "Meeting starten …": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start meeting …"
+          }
+        }
+      }
+    },
     "Meeting umbenennen": {
       "extractionState": "manual",
       "localizations": {
@@ -5222,6 +5387,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meeting is being evaluated"
+          }
+        }
+      }
+    },
+    "Meeting öffnen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open meeting"
           }
         }
       }
@@ -5314,6 +5490,17 @@
         }
       }
     },
+    "Menüleiste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu bar"
+          }
+        }
+      }
+    },
     "Mikrofon": {
       "extractionState": "manual",
       "localizations": {
@@ -5365,6 +5552,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Microphone set very quiet (%lld %%)"
+          }
+        }
+      }
+    },
+    "Mikrofon wählen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose microphone"
+          }
+        }
+      }
+    },
+    "Mikrofon wählen, aktuell %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose microphone, currently %@"
           }
         }
       }
@@ -5600,17 +5809,6 @@
         }
       }
     },
-    "Mundart und Schweizer Schreibweise": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Swiss German and Swiss spelling"
-          }
-        }
-      }
-    },
     "Nach /Applications bewegen": {
       "extractionState": "manual",
       "localizations": {
@@ -5651,6 +5849,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Check for updates"
+          }
+        }
+      }
+    },
+    "Nach Updates suchen …": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for updates …"
           }
         }
       }
@@ -5706,6 +5915,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Create again"
+          }
+        }
+      }
+    },
+    "Neu in Diktat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New in Diktat"
           }
         }
       }
@@ -6663,6 +6883,17 @@
         }
       }
     },
+    "Sprachmodell fehlt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech model missing"
+          }
+        }
+      }
+    },
     "Sprachmodell laden": {
       "extractionState": "manual",
       "localizations": {
@@ -6784,6 +7015,17 @@
         }
       }
     },
+    "Start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      }
+    },
     "Startet %@": {
       "extractionState": "manual",
       "localizations": {
@@ -6795,13 +7037,24 @@
         }
       }
     },
-    "Statistik im Verlauf zeigen": {
+    "Statistik": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Show statistics in the history"
+            "value": "Statistics"
+          }
+        }
+      }
+    },
+    "Statistik auf der Startseite zeigen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show statistics on the home page"
           }
         }
       }
@@ -7264,17 +7517,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rewrite as ..."
-          }
-        }
-      }
-    },
-    "Unter Einstellungen > Modelle stehen zwei weitere Whisper-Modelle zur Wahl, die Schweizerdeutsch oft besser verstehen. Lange Aufnahmen verlieren keine Passagen mehr. Mit „Schweizer Schreibweise“ in den Einstellungen schreibt Diktat ohne Eszett.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Settings > Models offers two more Whisper models that often understand Swiss German better. Long recordings no longer lose passages. With “Swiss spelling” in Settings, Diktat writes ss instead of ß."
           }
         }
       }
@@ -7835,17 +8077,6 @@
         }
       }
     },
-    "Wörter pro Diktat": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Words per dictation"
-          }
-        }
-      }
-    },
     "Wörter und Diktate aus dem Verlauf. Nur auf diesem Mac berechnet.": {
       "extractionState": "manual",
       "localizations": {
@@ -8044,6 +8275,17 @@
         }
       }
     },
+    "drücken und sprechen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "press and speak"
+          }
+        }
+      }
+    },
     "erkannt": {
       "extractionState": "manual",
       "localizations": {
@@ -8073,6 +8315,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "fn key (🌐) alone to dictate"
+          }
+        }
+      }
+    },
+    "halten und sprechen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hold and speak"
           }
         }
       }
@@ -8117,6 +8370,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS has not asked yet. That happens at the first meeting with the system audio."
+          }
+        }
+      }
+    },
+    "ungelesen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "unread"
           }
         }
       }

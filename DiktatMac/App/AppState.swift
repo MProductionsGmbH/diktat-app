@@ -21,7 +21,7 @@ final class AppState {
     var activeWorkflow: (any Workflow)?
     var page: PopoverPage = .main
     /// The page of the main window; the window itself is owned by the app delegate.
-    var mainWindowPage: MainWindowPage = .history
+    var mainWindowPage: MainWindowPage = .start
     var onOpenMainWindow: ((MainWindowPage?) -> Void)?
     var isPopoverShown = false
     var menuBarStatus: MenuBarStatus = .idle {
@@ -57,6 +57,15 @@ final class AppState {
     private(set) var lastInsertion: LastInsertion?
     /// Shown on the main page after "Wortgenau statt KI-Text" could not replace in place.
     var lastInsertionNotice: String?
+    /// Why the last dictation started by shortcut or from the short menu failed. Nothing opens for
+    /// it; the menu and the start page say so until the next dictation (spec OBF-01-AK11).
+    var lastDictationFailure: String?
+    /// The mode a shortcut asked for while it could not run; the start page says what it needs
+    /// (spec OBF-01-RF02).
+    var unavailableMode: WorkflowType?
+    /// The running dictation was started with "Diktat starten" in the short menu, so no key is
+    /// held for it: the shortcut then ends it, also in the mode "Halten" (spec OBF-01-AK07).
+    var dictationStartedFromMenu = false
     private var lastPopoverPasteTarget: PasteTarget?
     /// The field the active dictation goes into, read when it started.
     private var activeField: FocusedField?
@@ -185,6 +194,12 @@ final class AppState {
     /// Opened again from the "Einrichtung starten" card: it comes back like on the first
     /// run until it is done or closed.
     var keepsSetupAssistantOpen = false
+
+    /// A click on the menu bar symbol shows the short menu. The setup assistant still opens in
+    /// the window of the menu bar, in both views (spec OBF-01-RF01).
+    var usesCompactMenu: Bool {
+        appSettings.menuBarStyle == .compact && !shouldShowOnboarding
+    }
     /// "Bedienungshilfen öffnen" was pressed; the assistant then offers the reset for a stale
     /// grant. Kept here because the assistant's view goes when System Settings closes the popover.
     var hasRequestedAccessibility = false
@@ -407,6 +422,9 @@ final class AppState {
         targetField = nil
         // A new dictation makes the offer for the previous one stale.
         lastInsertion = nil
+        lastDictationFailure = nil
+        unavailableMode = nil
+        dictationStartedFromMenu = false
         readActiveField()
 
         let tone = appSettings.styleSettings.tone(for: styleContextForFrontmostApp())
@@ -643,13 +661,27 @@ final class AppState {
         pasteAtCursor(entry.text, target: lastPopoverPasteTarget)
     }
 
-    func prepareForPopoverPresentation() {
-        lastPopoverPasteTarget = captureCurrentFrontmostApp()
+    /// Before the menu, the window of the menu bar or the main window shows: the app the text
+    /// of "Einf\u{00FC}gen" goes to, and the state the notices are made of.
+    func refreshBeforeShowing() {
+        // With Diktat itself in front (its window is open) the app noted before stays the target.
+        if let frontmost = captureCurrentFrontmostApp() {
+            lastPopoverPasteTarget = frontmost
+        }
+        refreshNotices()
+    }
+
+    private func refreshNotices() {
         microphoneDenied = MicrophonePermission.isDenied
         microphoneIssue = MicrophoneCheck.issue
         noteSetupProgress()
         history.prune()
         audioFiles.prune()
+    }
+
+    func prepareForPopoverPresentation() {
+        lastPopoverPasteTarget = captureCurrentFrontmostApp()
+        refreshNotices()
         // A running file transcription or meeting comes before the assistant.
         let hasWorkInProgress = audioFile.isWorking || meeting.isRecording || meeting.isProcessing
         if let activeWorkflow, activeWorkflow.phase.isActive {
@@ -667,6 +699,10 @@ final class AppState {
 
     /// The meeting pill was clicked: the menu opens on the running meeting.
     func openMeeting() {
+        if usesCompactMenu {
+            onOpenMainWindow?(.meetings)
+            return
+        }
         NotificationCenter.default.post(name: .showPopover, object: nil)
         if activeWorkflow?.phase.isActive != true {
             page = .meeting
@@ -725,16 +761,20 @@ final class AppState {
     }
 
     func showWhatsNewAgain() {
-        page = .whatsNew
-        // The note is a page of the menu; from the window it opens there.
-        if !isPopoverShown {
-            NotificationCenter.default.post(name: .showPopover, object: nil)
+        // Asked from the main window, or with the short menu: the note is a page of the window.
+        if usesCompactMenu || !isPopoverShown {
+            onOpenMainWindow?(.whatsNew)
+            return
         }
+        page = .whatsNew
     }
 
     /// People who only dictate via shortcut never open the popover. Show the note once,
     /// after the first dictation has been pasted, unless the next one already started.
     private func scheduleWhatsNewAfterDictation() {
+        // With the short menu nothing opens by itself; the menu and the sidebar point to the note
+        // (spec OBF-01-RF11).
+        guard !usesCompactMenu else { return }
         guard hasUnseenWhatsNew, activeLaunchSource == .hotkeyBackground, whatsNewTask == nil else { return }
         whatsNewTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(2.5))
@@ -1004,17 +1044,20 @@ final class AppState {
                 : .processing(workflow.type)
             // Shortcut users never see the popover; a long model preparation would look
             // like a hang. Show the hint once.
-            if message == LocalTranscriptionService.slowPreparationMessage, !isPopoverShown {
+            if message == LocalTranscriptionService.slowPreparationMessage, !isPopoverShown, !usesCompactMenu {
                 NotificationCenter.default.post(name: .showPopover, object: nil)
             }
 
         case .done:
             menuBarStatus = .success(workflow.type)
 
-        case .error:
+        case .error(let message):
             menuBarStatus = .error(workflow.type)
             microphoneDenied = MicrophonePermission.isDenied
-            if activeLaunchSource == .hotkeyBackground {
+            // With the short menu no page shows a failed dictation, however it was started.
+            if activeLaunchSource == .hotkeyBackground || usesCompactMenu {
+                // A tap on the key without a word leaves no notice; the symbol blinks, as before.
+                lastDictationFailure = DictationFailure.staysAsNotice(message) ? message : nil
                 activeWorkflow = nil
                 activePasteTarget = nil
                 page = .main

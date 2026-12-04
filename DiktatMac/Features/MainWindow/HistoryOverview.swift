@@ -72,4 +72,70 @@ enum HistoryOverview {
     static func statistics(of texts: [String]) -> Statistics {
         Statistics(words: texts.reduce(0) { $0 + wordCount($1) }, dictations: texts.count)
     }
+
+    // MARK: - Header of the start page (spec OBF-01)
+
+    /// One column of the card above the history.
+    enum HeaderColumn: Equatable {
+        case shortcut(key: String, hint: String)
+        case microphone(String)
+        case statistics(Statistics)
+    }
+
+    /// Shortcut and microphone always; the counts only with a history to count and while the
+    /// user wants them (OBF-01-AK14, AK15, RF06).
+    static func headerColumns(
+        shortcut: String,
+        holdsShortcut: Bool,
+        microphone: String,
+        showsStatistics: Bool,
+        historyIsOn: Bool,
+        texts: [String]
+    ) -> [HeaderColumn] {
+        var columns: [HeaderColumn] = [
+            .shortcut(key: shortcut, hint: DictationHint.text(holdsShortcut: holdsShortcut)),
+            .microphone(CompactMenu.shortened(microphone)),
+        ]
+        if showsStatistics, historyIsOn, !texts.isEmpty {
+            columns.append(.statistics(statistics(of: texts)))
+        }
+        return columns
+    }
+
+    /// How wide each column of the header card is. `ideal` is what each would like for its content.
+    ///
+    /// With room for all the columns are equally wide; one that needs more than an equal share
+    /// keeps its width and the others share the rest. When the room is short the narrow columns
+    /// keep theirs and the widest give way, so a long shortcut or a long microphone name is cut
+    /// with "…" instead of squeezing its neighbours (OBF-01-RF09).
+    ///
+    /// `givesWayFirst` is the column of the microphone: only its name may be cut, so it shrinks
+    /// before any other does, down to `atLeast`, which still shows how the name begins.
+    static func columnWidths(
+        ideal: [Double], available: Double, givesWayFirst: Int? = nil, atLeast: Double = 0
+    ) -> [Double] {
+        guard !ideal.isEmpty else { return [] }
+        var ideal = ideal
+        if let first = givesWayFirst, ideal.indices.contains(first) {
+            let others = ideal.reduce(0, +) - ideal[first]
+            ideal[first] = min(ideal[first], max(available - others, min(atLeast, ideal[first])))
+        }
+        let fits = ideal.reduce(0, +) <= available
+        var widths = Array(repeating: 0.0, count: ideal.count)
+        var remaining = max(available, 0)
+        // Those that keep their own width first: the widest while all fit, the narrowest otherwise.
+        var open = ideal.indices.sorted { fits ? ideal[$0] > ideal[$1] : ideal[$0] < ideal[$1] }
+        while let next = open.first {
+            let share = remaining / Double(open.count)
+            let keepsItsWidth = fits ? ideal[next] > share : ideal[next] < share
+            guard keepsItsWidth else {
+                for index in open { widths[index] = share }
+                break
+            }
+            widths[next] = ideal[next]
+            remaining -= ideal[next]
+            open.removeFirst()
+        }
+        return widths
+    }
 }

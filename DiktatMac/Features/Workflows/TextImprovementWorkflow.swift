@@ -63,7 +63,7 @@ final class TextImprovementWorkflow: Workflow {
             recorder.stopRecording()
             guard !TranscriptionQualityService.shouldRejectRecording(duration: recorder.lastRecordingDuration) else {
                 recorder.discardRecording()
-                phase = .error(String(localized: "Keine Aufnahme erkannt."))
+                phase = .error(DictationFailure.nothingRecorded)
                 return
             }
             guard !recorder.heardOnlySilence else {
@@ -112,13 +112,13 @@ final class TextImprovementWorkflow: Workflow {
                 }
                 let cleanedRawText = TranscriptionQualityService.cleanedTranscript(rawText)
                 guard !TranscriptionQualityService.isLikelyArtifact(cleanedRawText, recordingDuration: recordingDuration) else {
-                    phase = .error(String(localized: "Keine Aufnahme erkannt."))
+                    phase = .error(DictationFailure.nothingRecorded)
                     return
                 }
 
                 let processedRawText = postProcessor.process(cleanedRawText)
                 guard !processedRawText.isEmpty else {
-                    phase = .error(String(localized: "Keine Aufnahme erkannt."))
+                    phase = .error(DictationFailure.nothingRecorded)
                     return
                 }
 

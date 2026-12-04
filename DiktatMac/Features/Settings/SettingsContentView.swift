@@ -84,6 +84,33 @@ private struct SectionLabel: View {
 
 // MARK: - System sections (in "Allgemein")
 
+/// "Men\u{00FC}leiste" in "Allgemein": the short menu or the window as before (spec OBF-01-AK01).
+struct MenuBarStyleSection: View {
+    @Bindable var appState: AppState
+
+    var body: some View {
+        SettingsSection(title: String(localized: "Men\u{00FC}leiste")) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Ansicht")
+                    .font(.ui(12))
+                    .foregroundStyle(.secondary)
+
+                SegmentedToggle(
+                    options: MenuBarStyle.allCases,
+                    selection: $appState.appSettings.menuBarStyle,
+                    label: { $0.displayName }
+                )
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Ansicht")
+            }
+            Text("Kompakt zeigt ein kurzes Men\u{00FC}, alles Weitere steht im Fenster. Erweitert zeigt Modell, Stil, Modi und Einstellungen direkt in der Men\u{00FC}leiste, wie bisher.")
+                .font(.ui(12))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 /// Shown at the top of "Allgemein" only while pasting is not allowed yet.
 struct PermissionWarningSection: View {
     @Bindable var appState: AppState
@@ -579,6 +606,8 @@ struct CustomizeSettingsView: View {
             LanguageSection(appState: appState)
 
             PipelineOverviewSection(appState: appState)
+
+            MenuBarStyleSection(appState: appState)
 
             if inWindow {
                 MainWindowSettingsSection(appState: appState)

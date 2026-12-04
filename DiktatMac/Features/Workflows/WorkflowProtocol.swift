@@ -193,6 +193,9 @@ struct AppSettings: Codable {
     /// "ss" instead of the sharp s in everything Diktat writes. On from the start in Switzerland
     /// and Liechtenstein.
     var swissSpelling: Bool = SwissSpelling.isUsualHere
+    /// What a click on the menu bar symbol shows: the short menu or the window as before
+    /// (spec OBF-01). Compact for new installs and after the update.
+    var menuBarStyle: MenuBarStyle = .standard
 
     init(
         hotkeyMode: HotkeyMode = .hold,
@@ -238,6 +241,7 @@ struct AppSettings: Codable {
         case suggestsMeetingOnCall
         case recognisesVoices
         case swissSpelling
+        case menuBarStyle
     }
 
     init(from decoder: Decoder) throws {
@@ -279,6 +283,7 @@ struct AppSettings: Codable {
         suggestsMeetingOnCall = try container.decodeIfPresent(Bool.self, forKey: .suggestsMeetingOnCall) ?? true
         recognisesVoices = try container.decodeIfPresent(Bool.self, forKey: .recognisesVoices) ?? true
         swissSpelling = try container.decodeIfPresent(Bool.self, forKey: .swissSpelling) ?? SwissSpelling.isUsualHere
+        menuBarStyle = (try? container.decodeIfPresent(MenuBarStyle.self, forKey: .menuBarStyle)) ?? .standard
     }
 
     func customHotkey(for type: WorkflowType) -> KeyCombo? {

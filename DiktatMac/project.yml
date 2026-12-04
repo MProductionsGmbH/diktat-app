@@ -144,6 +144,7 @@ targets:
       - path: Services/AdaptiveLevel.swift
       - path: Services/PillPosition.swift
       - path: Features/MainWindow/HistoryOverview.swift
+      - path: Features/MenuBar/CompactMenu.swift
       - path: Features/Meeting/MeetingSource.swift
       - path: Features/Meeting/CallDetection.swift
       - path: Services/TapBufferSelection.swift
